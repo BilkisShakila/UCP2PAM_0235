@@ -53,4 +53,23 @@ data class HewanListResponse(
     val data: List<Hewan> = emptyList()
 )
 
-/
+// Response untuk GET detail, POST, dan PUT (1 objek Hewan)
+data class HewanSingleResponse(
+    @SerializedName("success")
+    val success: Boolean,
+
+    @SerializedName("message")
+    val message: String,
+
+    @SerializedName("data")
+    val data: Hewan? = null
+)
+
+// Response untuk DELETE atau pesan umum
+data class BaseResponse(
+    @SerializedName("success")
+    val success: Boolean = false,
+
+    @SerializedName("message")
+    val message: String
+)
