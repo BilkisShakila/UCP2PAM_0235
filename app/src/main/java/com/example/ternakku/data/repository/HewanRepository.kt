@@ -78,4 +78,12 @@ class HewanRepository(private val apiService: ApiService) {
         }
     }
 
-   
+    private fun parseErrorMessage(errorJson: String?, defaultMsg: String): String {
+        if (errorJson.isNullOrEmpty()) return defaultMsg
+        return try {
+            JSONObject(errorJson).optString("message", defaultMsg)
+        } catch (e: Exception) {
+            defaultMsg
+        }
+    }
+}
