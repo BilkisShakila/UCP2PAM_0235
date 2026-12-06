@@ -40,3 +40,17 @@ data class HewanRequest(
     @SerializedName("status")
     val status: String
 )
+
+// Response untuk GET semua data hewan (List)
+data class HewanListResponse(
+    @SerializedName("success")
+    val success: Boolean,
+
+    @SerializedName("message")
+    val message: String,
+
+    @SerializedName("data")
+    val data: List<Hewan> = emptyList()
+)
+
+/
