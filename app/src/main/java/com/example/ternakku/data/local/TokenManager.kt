@@ -28,3 +28,17 @@ class TokenManager(private val context: Context) {
         }
     }
 
+    // Ambil token secara langsung (dipakai oleh AuthInterceptor)
+    suspend fun getToken(): String? {
+        return context.dataStore.data.map { preferences ->
+            preferences[TOKEN_KEY]
+        }.first()
+    }
+
+    // Hapus token saat user logout
+    suspend fun clearToken() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(TOKEN_KEY)
+        }
+    }
+}
