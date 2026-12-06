@@ -23,3 +23,20 @@ data class Hewan(
     val status: String = "tersedia"
 )
 
+// Request untuk Tambah (POST) dan Edit (PUT) Hewan
+data class HewanRequest(
+    @SerializedName("nama")
+    val nama: String,
+
+    @SerializedName("jenis")
+    val jenis: String,
+
+    @SerializedName("tanggal_lahir")
+    val tanggalLahir: String?,
+
+    @SerializedName("harga")
+    val harga: Int,
+
+    @SerializedName("status")
+    val status: String
+)
