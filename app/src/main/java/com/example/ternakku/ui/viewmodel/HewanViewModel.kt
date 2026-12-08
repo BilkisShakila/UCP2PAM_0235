@@ -76,6 +76,11 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun isValidNamaHewan(nama: String): Boolean {
+        val regex = Regex("^[a-zA-Z\\s]+$")
+        return regex.matches(nama.trim())
+    }
+
     private fun isFutureDate(tanggalLahir: String): Boolean {
         if (tanggalLahir.isBlank()) return false
         val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
@@ -92,6 +97,10 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         val harga = hargaText.toIntOrNull()
         if (nama.isBlank() || jenis.isBlank() || harga == null || harga <= 0) {
             _uiState.update { it.copy(errorMessage = "Nama, jenis, dan harga valid wajib diisi") }
+            return
+        }
+        if (!isValidNamaHewan(nama)) {
+            _uiState.update { it.copy(errorMessage = "Nama hewan hanya boleh berisi huruf dan spasi (tidak boleh angka)") }
             return
         }
         if (isFutureDate(tanggalLahir)) {
@@ -131,6 +140,10 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         val harga = hargaText.toIntOrNull()
         if (nama.isBlank() || jenis.isBlank() || harga == null || harga <= 0) {
             _uiState.update { it.copy(errorMessage = "Nama, jenis, dan harga valid wajib diisi") }
+            return
+        }
+        if (!isValidNamaHewan(nama)) {
+            _uiState.update { it.copy(errorMessage = "Nama hewan hanya boleh berisi huruf dan spasi (tidak boleh angka)") }
             return
         }
         if (isFutureDate(tanggalLahir)) {
