@@ -111,8 +111,9 @@ fun HomeScreen(
                 }
             } else {
                 LazyColumn(
+                    modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = 84.dp)
+                    contentPadding = PaddingValues(top = 4.dp, bottom = 96.dp)
                 ) {
                     items(hewanList, key = { it.id }) { hewan ->
                         HewanCardItem(
@@ -164,6 +165,8 @@ private fun getAnimalVisual(jenis: String): Pair<String, Color> {
         lower.contains("ikan") || lower.contains("lele") || lower.contains("nila") -> "🐟" to Color(0xFFE3F2FD)
         lower.contains("burung") || lower.contains("merpati") -> "🕊️" to Color(0xFFF1F8E9)
         lower.contains("kuda") -> "🐎" to Color(0xFFEDE7F6)
+        lower.contains("beruang") -> "🐻" to Color(0xFFEFEBE9)
+        lower.contains("ular") -> "🐍" to Color(0xFFE0F2F1)
         else -> "🐾" to Color(0xFFE8EAF6)
     }
 }
