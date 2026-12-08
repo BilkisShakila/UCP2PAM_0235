@@ -143,15 +143,20 @@ fun FormHewanScreen(
         ) {
             OutlinedTextField(
                 value = nama,
-                onValueChange = { nama = it },
-                label = { Text("Nama Hewan (misal: Sapi Limousin)") },
+                onValueChange = { input ->
+                    // Hanya izinkan huruf dan spasi (angka otomatis ditolak)
+                    nama = input.filter { it.isLetter() || it.isWhitespace() }
+                },
+                label = { Text("Nama Hewan (hanya huruf, misal: Sapi Limousin)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = jenis,
-                onValueChange = { jenis = it },
+                onValueChange = { input ->
+                    jenis = input.filter { it.isLetter() || it.isWhitespace() }
+                },
                 label = { Text("Jenis Hewan (misal: Sapi / Kambing / Ayam)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
