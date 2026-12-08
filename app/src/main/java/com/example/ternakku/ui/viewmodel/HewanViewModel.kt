@@ -9,6 +9,9 @@ import com.example.ternakku.data.network.RetrofitClient
 import com.example.ternakku.data.repository.HewanRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class HewanUiState(
     val isLoading: Boolean = false,
@@ -27,7 +30,6 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    // Daftar hewan yang terfilter otomatis berdasarkan SearchQuery (CRUDS)
     val filteredHewanList: StateFlow<List<Hewan>> = combine(_allHewanList, _searchQuery) { list, query ->
         if (query.isBlank()) {
             list
@@ -74,6 +76,12 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun isFutureDate(tanggalLahir: String): Boolean {
+        if (tanggalLahir.isBlank()) return false
+        val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        return tanggalLahir.trim() > todayStr
+    }
+
     fun createHewan(
         nama: String,
         jenis: String,
@@ -84,6 +92,10 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         val harga = hargaText.toIntOrNull()
         if (nama.isBlank() || jenis.isBlank() || harga == null || harga <= 0) {
             _uiState.update { it.copy(errorMessage = "Nama, jenis, dan harga valid wajib diisi") }
+            return
+        }
+        if (isFutureDate(tanggalLahir)) {
+            _uiState.update { it.copy(errorMessage = "Tanggal lahir tidak boleh melebihi hari ini") }
             return
         }
 
@@ -119,6 +131,10 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         val harga = hargaText.toIntOrNull()
         if (nama.isBlank() || jenis.isBlank() || harga == null || harga <= 0) {
             _uiState.update { it.copy(errorMessage = "Nama, jenis, dan harga valid wajib diisi") }
+            return
+        }
+        if (isFutureDate(tanggalLahir)) {
+            _uiState.update { it.copy(errorMessage = "Tanggal lahir tidak boleh melebihi hari ini") }
             return
         }
 
