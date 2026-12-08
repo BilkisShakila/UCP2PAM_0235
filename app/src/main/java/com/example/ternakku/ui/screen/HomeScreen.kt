@@ -1,8 +1,10 @@
 package com.example.ternakku.ui.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
@@ -10,9 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.ternakku.data.model.Hewan
 import com.example.ternakku.ui.viewmodel.HewanViewModel
 import java.text.NumberFormat
@@ -146,6 +150,24 @@ fun HomeScreen(
     }
 }
 
+private fun getAnimalVisual(jenis: String): Pair<String, Color> {
+    val lower = jenis.lowercase(Locale.getDefault())
+    return when {
+        lower.contains("sapi") || lower.contains("lembu") -> "🐄" to Color(0xFFFFF3E0)
+        lower.contains("kambing") || lower.contains("domba") -> "🐐" to Color(0xFFE8F5E9)
+        lower.contains("ayam") -> "🐓" to Color(0xFFFFEBEE)
+        lower.contains("bebek") || lower.contains("itik") -> "🦆" to Color(0xFFE0F7FA)
+        lower.contains("kucing") -> "🐈" to Color(0xFFF3E5F5)
+        lower.contains("anjing") -> "🐕" to Color(0xFFEFEBE9)
+        lower.contains("kelinci") -> "🐇" to Color(0xFFFCE4EC)
+        lower.contains("hamster") || lower.contains("hamzter") -> "🐹" to Color(0xFFFFF8E1)
+        lower.contains("ikan") || lower.contains("lele") || lower.contains("nila") -> "🐟" to Color(0xFFE3F2FD)
+        lower.contains("burung") || lower.contains("merpati") -> "🕊️" to Color(0xFFF1F8E9)
+        lower.contains("kuda") -> "🐎" to Color(0xFFEDE7F6)
+        else -> "🐾" to Color(0xFFE8EAF6)
+    }
+}
+
 @Composable
 private fun HewanCardItem(
     hewan: Hewan,
@@ -154,6 +176,7 @@ private fun HewanCardItem(
 ) {
     val formatter = remember { NumberFormat.getCurrencyInstance(Locale("in", "ID")) }
     val isTersedia = hewan.status.equals("tersedia", ignoreCase = true)
+    val (animalEmoji, avatarBgColor) = remember(hewan.jenis) { getAnimalVisual(hewan.jenis) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -162,48 +185,72 @@ private fun HewanCardItem(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(avatarBgColor),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
-                        text = hewan.nama,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        text = animalEmoji,
+                        fontSize = 32.sp
                     )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = hewan.nama,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        AssistChip(
+                            onClick = {},
+                            label = { Text(hewan.status.uppercase()) },
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor = if (isTersedia) Color(0xFFDFF5E3) else Color(0xFFFDE2E1),
+                                labelColor = if (isTersedia) Color(0xFF1B5E20) else Color(0xFFB71C1C)
+                            )
+                        )
+                    }
+
                     Text(
                         text = "Jenis: ${hewan.jenis}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
 
-                AssistChip(
-                    onClick = {},
-                    label = { Text(hewan.status.uppercase()) },
-                    colors = AssistChipDefaults.assistChipColors(
-                        containerColor = if (isTersedia) Color(0xFFDFF5E3) else Color(0xFFFDE2E1),
-                        labelColor = if (isTersedia) Color(0xFF1B5E20) else Color(0xFFB71C1C)
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = formatter.format(hewan.harga),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                )
+
+                    if (!hewan.tanggalLahir.isNullOrBlank()) {
+                        Text(
+                            text = "Tanggal Lahir: ${hewan.tanggalLahir.take(10)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = formatter.format(hewan.harga),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            if (!hewan.tanggalLahir.isNullOrBlank()) {
-                Text(
-                    text = "Tanggal Lahir: ${hewan.tanggalLahir.take(10)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            HorizontalDivider(modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
