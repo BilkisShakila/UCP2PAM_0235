@@ -144,10 +144,11 @@ fun FormHewanScreen(
             OutlinedTextField(
                 value = nama,
                 onValueChange = { input ->
-                    // Hanya izinkan huruf dan spasi (angka otomatis ditolak)
-                    nama = input.filter { it.isLetter() || it.isWhitespace() }
+                    val filtered = input.filter { it.isLetter() || it.isWhitespace() }
+                    if (filtered.length <= 50) nama = filtered
                 },
-                label = { Text("Nama Hewan (hanya huruf, misal: Sapi Limousin)") },
+                label = { Text("Nama Hewan (min. 3 huruf)") },
+                supportingText = { Text("${nama.trim().length}/50 karakter (hanya huruf)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -155,9 +156,10 @@ fun FormHewanScreen(
             OutlinedTextField(
                 value = jenis,
                 onValueChange = { input ->
-                    jenis = input.filter { it.isLetter() || it.isWhitespace() }
+                    val filtered = input.filter { it.isLetter() || it.isWhitespace() }
+                    if (filtered.length <= 30) jenis = filtered
                 },
-                label = { Text("Jenis Hewan (misal: Sapi / Kambing / Ayam)") },
+                label = { Text("Jenis Hewan (misal: Sapi / Kambing / Kucing)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -194,8 +196,13 @@ fun FormHewanScreen(
 
             OutlinedTextField(
                 value = harga,
-                onValueChange = { harga = it.filter { ch -> ch.isDigit() } },
-                label = { Text("Harga (Rp)") },
+                onValueChange = { input ->
+                    val digitsOnly = input.filter { it.isDigit() }
+                    if (digitsOnly.length <= 10) {
+                        harga = digitsOnly.trimStart('0')
+                    }
+                },
+                label = { Text("Harga (Rp 10.000 - Rp 1.000.000.000)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
