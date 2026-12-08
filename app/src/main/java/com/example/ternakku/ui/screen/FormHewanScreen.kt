@@ -1,15 +1,25 @@
 package com.example.ternakku.ui.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ternakku.ui.viewmodel.HewanViewModel
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,6 +37,33 @@ fun FormHewanScreen(
     var harga by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("tersedia") }
     var isInitialized by remember { mutableStateOf(false) }
+
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    val maxDateMillis = remember {
+        val localCal = Calendar.getInstance()
+        Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(
+                localCal.get(Calendar.YEAR),
+                localCal.get(Calendar.MONTH),
+                localCal.get(Calendar.DAY_OF_MONTH),
+                23, 59, 59
+            )
+        }.timeInMillis
+    }
+
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return utcTimeMillis <= maxDateMillis
+            }
+
+            override fun isSelectableYear(year: Int): Boolean {
+                return year <= Calendar.getInstance().get(Calendar.YEAR)
+            }
+        }
+    )
 
     LaunchedEffect(hewanId) {
         if (isEditMode) {
@@ -53,6 +90,34 @@ fun FormHewanScreen(
         }
     }
 
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
+                                timeZone = TimeZone.getTimeZone("UTC")
+                            }
+                            tanggalLahir = formatter.format(Date(millis))
+                        }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text("Pilih")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Batal")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -72,6 +137,7 @@ fun FormHewanScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -91,14 +157,35 @@ fun FormHewanScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
-                value = tanggalLahir,
-                onValueChange = { tanggalLahir = it },
-                label = { Text("Tanggal Lahir (YYYY-MM-DD, opsional)") },
-                placeholder = { Text("2025-05-20") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = tanggalLahir,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tanggal Lahir (opsional)") },
+                    placeholder = { Text("Pilih tanggal lahir") },
+                    trailingIcon = {
+                        Row {
+                            if (tanggalLahir.isNotEmpty()) {
+                                IconButton(onClick = { tanggalLahir = "" }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Hapus Tanggal")
+                                }
+                            }
+                            IconButton(onClick = { showDatePicker = true }) {
+                                Icon(Icons.Default.CalendarToday, contentDescription = "Pilih Tanggal")
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .padding(end = if (tanggalLahir.isNotEmpty()) 96.dp else 48.dp)
+                        .clickable { showDatePicker = true }
+                )
+            }
 
             OutlinedTextField(
                 value = harga,
