@@ -76,15 +76,64 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun isValidNamaHewan(nama: String): Boolean {
-        val regex = Regex("^[a-zA-Z\\s]+$")
-        return regex.matches(nama.trim())
+    private fun normalizeSpaces(text: String): String {
+        return text.trim().replace(Regex("\\s+"), " ")
+    }
+
+    private fun isValidLettersOnly(text: String): Boolean {
+        return Regex("^[a-zA-Z\\s]+$").matches(text)
     }
 
     private fun isFutureDate(tanggalLahir: String): Boolean {
         if (tanggalLahir.isBlank()) return false
         val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
         return tanggalLahir.trim() > todayStr
+    }
+
+    private fun validateHewanInput(
+        cleanNama: String,
+        cleanJenis: String,
+        tanggalLahir: String,
+        hargaText: String,
+        status: String,
+        excludeId: Int? = null
+    ): String? {
+        if (cleanNama.isBlank() || cleanJenis.isBlank() || hargaText.isBlank()) {
+            return "Nama, jenis, dan harga hewan wajib diisi"
+        }
+        if (!isValidLettersOnly(cleanNama) || !isValidLettersOnly(cleanJenis)) {
+            return "Nama dan jenis hewan hanya boleh berisi huruf dan spasi"
+        }
+        if (cleanNama.length < 3 || cleanNama.length > 50) {
+            return "Nama hewan harus terdiri dari 3–50 karakter"
+        }
+        if (cleanJenis.length < 3 || cleanJenis.length > 30) {
+            return "Jenis hewan harus terdiri dari 3–30 karakter"
+        }
+
+        val isDuplicate = _allHewanList.value.any { existing ->
+            existing.id != excludeId && existing.nama.equals(cleanNama, ignoreCase = true)
+        }
+        if (isDuplicate) {
+            return "Nama hewan \"$cleanNama\" sudah terdaftar di katalog"
+        }
+
+        val hargaLong = hargaText.toLongOrNull()
+            ?: return "Format harga tidak valid"
+        if (hargaLong < 10_000L) {
+            return "Harga hewan minimal Rp 10.000"
+        }
+        if (hargaLong > 1_000_000_000L) {
+            return "Harga hewan maksimal Rp 1.000.000.000"
+        }
+
+        if (isFutureDate(tanggalLahir)) {
+            return "Tanggal lahir tidak boleh melebihi hari ini"
+        }
+        if (status !in listOf("tersedia", "terjual")) {
+            return "Status ketersediaan tidak valid"
+        }
+        return null
     }
 
     fun createHewan(
@@ -94,25 +143,20 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         hargaText: String,
         status: String
     ) {
-        val harga = hargaText.toIntOrNull()
-        if (nama.isBlank() || jenis.isBlank() || harga == null || harga <= 0) {
-            _uiState.update { it.copy(errorMessage = "Nama, jenis, dan harga valid wajib diisi") }
-            return
-        }
-        if (!isValidNamaHewan(nama)) {
-            _uiState.update { it.copy(errorMessage = "Nama hewan hanya boleh berisi huruf dan spasi (tidak boleh angka)") }
-            return
-        }
-        if (isFutureDate(tanggalLahir)) {
-            _uiState.update { it.copy(errorMessage = "Tanggal lahir tidak boleh melebihi hari ini") }
+        val cleanNama = normalizeSpaces(nama)
+        val cleanJenis = normalizeSpaces(jenis)
+
+        val validationError = validateHewanInput(cleanNama, cleanJenis, tanggalLahir, hargaText, status)
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
             return
         }
 
         val request = HewanRequest(
-            nama = nama.trim(),
-            jenis = jenis.trim(),
+            nama = cleanNama,
+            jenis = cleanJenis,
             tanggalLahir = tanggalLahir.trim().ifBlank { null },
-            harga = harga,
+            harga = hargaText.toInt(),
             status = status
         )
 
@@ -137,25 +181,20 @@ class HewanViewModel(application: Application) : AndroidViewModel(application) {
         hargaText: String,
         status: String
     ) {
-        val harga = hargaText.toIntOrNull()
-        if (nama.isBlank() || jenis.isBlank() || harga == null || harga <= 0) {
-            _uiState.update { it.copy(errorMessage = "Nama, jenis, dan harga valid wajib diisi") }
-            return
-        }
-        if (!isValidNamaHewan(nama)) {
-            _uiState.update { it.copy(errorMessage = "Nama hewan hanya boleh berisi huruf dan spasi (tidak boleh angka)") }
-            return
-        }
-        if (isFutureDate(tanggalLahir)) {
-            _uiState.update { it.copy(errorMessage = "Tanggal lahir tidak boleh melebihi hari ini") }
+        val cleanNama = normalizeSpaces(nama)
+        val cleanJenis = normalizeSpaces(jenis)
+
+        val validationError = validateHewanInput(cleanNama, cleanJenis, tanggalLahir, hargaText, status, excludeId = id)
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
             return
         }
 
         val request = HewanRequest(
-            nama = nama.trim(),
-            jenis = jenis.trim(),
+            nama = cleanNama,
+            jenis = cleanJenis,
             tanggalLahir = tanggalLahir.trim().ifBlank { null },
-            harga = harga,
+            harga = hargaText.toInt(),
             status = status
         )
 
