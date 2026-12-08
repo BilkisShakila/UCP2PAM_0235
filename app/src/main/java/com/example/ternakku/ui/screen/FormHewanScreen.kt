@@ -12,8 +12,10 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.ternakku.R
 import com.example.ternakku.ui.viewmodel.HewanViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -105,12 +107,12 @@ fun FormHewanScreen(
                         showDatePicker = false
                     }
                 ) {
-                    Text("Pilih")
+                    Text(stringResource(R.string.btn_pilih))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.btn_batal))
                 }
             }
         ) {
@@ -121,13 +123,22 @@ fun FormHewanScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditMode) "Edit Data Ternak" else "Tambah Data Ternak") },
+                title = {
+                    Text(
+                        stringResource(
+                            if (isEditMode) R.string.form_title_edit else R.string.form_title_tambah
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = {
                         viewModel.clearMessages()
                         onNavigateBack()
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_kembali)
+                        )
                     }
                 }
             )
@@ -147,8 +158,10 @@ fun FormHewanScreen(
                     val filtered = input.filter { it.isLetter() || it.isWhitespace() }
                     if (filtered.length <= 50) nama = filtered
                 },
-                label = { Text("Nama Hewan (min. 3 huruf)") },
-                supportingText = { Text("${nama.trim().length}/50 karakter (hanya huruf)") },
+                label = { Text(stringResource(R.string.label_nama_hewan)) },
+                supportingText = {
+                    Text(stringResource(R.string.supporting_nama_hewan, nama.trim().length))
+                },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -159,7 +172,7 @@ fun FormHewanScreen(
                     val filtered = input.filter { it.isLetter() || it.isWhitespace() }
                     if (filtered.length <= 30) jenis = filtered
                 },
-                label = { Text("Jenis Hewan (misal: Sapi / Kambing / Kucing)") },
+                label = { Text(stringResource(R.string.label_jenis_hewan)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -169,17 +182,23 @@ fun FormHewanScreen(
                     value = tanggalLahir,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Tanggal Lahir (opsional)") },
-                    placeholder = { Text("Pilih tanggal lahir") },
+                    label = { Text(stringResource(R.string.label_tanggal_lahir_form)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_tanggal_lahir)) },
                     trailingIcon = {
                         Row {
                             if (tanggalLahir.isNotEmpty()) {
                                 IconButton(onClick = { tanggalLahir = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Hapus Tanggal")
+                                    Icon(
+                                        Icons.Default.Clear,
+                                        contentDescription = stringResource(R.string.cd_hapus_tanggal)
+                                    )
                                 }
                             }
                             IconButton(onClick = { showDatePicker = true }) {
-                                Icon(Icons.Default.CalendarToday, contentDescription = "Pilih Tanggal")
+                                Icon(
+                                    Icons.Default.CalendarToday,
+                                    contentDescription = stringResource(R.string.cd_pilih_tanggal)
+                                )
                             }
                         }
                     },
@@ -202,23 +221,26 @@ fun FormHewanScreen(
                         harga = digitsOnly.trimStart('0')
                     }
                 },
-                label = { Text("Harga (Rp 10.000 - Rp 1.000.000.000)") },
+                label = { Text(stringResource(R.string.label_harga_hewan)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text("Status Ketersediaan:", style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = stringResource(R.string.label_status_ketersediaan),
+                style = MaterialTheme.typography.labelLarge
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilterChip(
                     selected = status == "tersedia",
                     onClick = { status = "tersedia" },
-                    label = { Text("Tersedia") }
+                    label = { Text(stringResource(R.string.chip_tersedia)) }
                 )
                 FilterChip(
                     selected = status == "terjual",
                     onClick = { status = "terjual" },
-                    label = { Text("Terjual") }
+                    label = { Text(stringResource(R.string.chip_terjual)) }
                 )
             }
 
@@ -252,7 +274,11 @@ fun FormHewanScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text(if (isEditMode) "Simpan Perubahan" else "Simpan Data")
+                    Text(
+                        stringResource(
+                            if (isEditMode) R.string.btn_simpan_perubahan else R.string.btn_simpan_data
+                        )
+                    )
                 }
             }
         }

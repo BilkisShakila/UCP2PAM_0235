@@ -12,11 +12,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.ternakku.R
 import com.example.ternakku.ui.viewmodel.AuthViewModel
 
 @Composable
@@ -50,19 +52,19 @@ fun LoginScreen(
         ) {
             Icon(
                 imageVector = Icons.Default.Pets,
-                contentDescription = "Logo TernakKU",
+                contentDescription = stringResource(R.string.cd_logo_ternakku),
                 modifier = Modifier.size(64.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "TernakKU",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Masuk untuk mengelola katalog ternak",
+                text = stringResource(R.string.login_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -72,7 +74,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.label_email)) },
                 leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true,
@@ -84,13 +86,13 @@ fun LoginScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = { Text(stringResource(R.string.label_password)) },
                 leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            contentDescription = "Toggle Password"
+                            contentDescription = stringResource(R.string.cd_toggle_password)
                         )
                     }
                 },
@@ -125,7 +127,10 @@ fun LoginScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("Login", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(R.string.btn_login),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
             }
 
@@ -135,7 +140,7 @@ fun LoginScreen(
                 viewModel.resetState()
                 onNavigateToRegister()
             }) {
-                Text("Belum punya akun? Daftar sekarang")
+                Text(stringResource(R.string.nav_to_register))
             }
         }
     }

@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ternakku.R
 import com.example.ternakku.data.model.Hewan
 import com.example.ternakku.ui.viewmodel.HewanViewModel
 import java.text.NumberFormat
@@ -55,20 +57,34 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Katalog TernakKU", fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.home_title),
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 actions = {
                     IconButton(onClick = { hewanViewModel.fetchAllHewan() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh)
+                        )
                     }
                     IconButton(onClick = onLogout) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Logout")
+                        Icon(
+                            Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = stringResource(R.string.cd_logout)
+                        )
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddHewan) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Hewan")
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.fab_add_hewan)
+                )
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -82,12 +98,15 @@ fun HomeScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { hewanViewModel.onSearchQueryChange(it) },
-                placeholder = { Text("Cari nama, jenis, atau status ternak...") },
+                placeholder = { Text(stringResource(R.string.placeholder_search_hewan)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { hewanViewModel.onSearchQueryChange("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Hapus Pencarian")
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.cd_hapus_pencarian)
+                            )
                         }
                     }
                 },
@@ -104,8 +123,11 @@ fun HomeScreen(
             } else if (hewanList.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = if (searchQuery.isBlank()) "Belum ada data hewan ternak."
-                        else "Tidak ada hasil untuk \"$searchQuery\"",
+                        text = if (searchQuery.isBlank()) {
+                            stringResource(R.string.empty_hewan_message)
+                        } else {
+                            stringResource(R.string.empty_search_message, searchQuery)
+                        },
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -130,8 +152,15 @@ fun HomeScreen(
     if (hewanToDelete != null) {
         AlertDialog(
             onDismissRequest = { hewanToDelete = null },
-            title = { Text("Hapus Data Ternak") },
-            text = { Text("Apakah Anda yakin ingin menghapus \"${hewanToDelete?.nama}\"?") },
+            title = { Text(stringResource(R.string.dialog_hapus_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_hapus_message,
+                        hewanToDelete?.nama.orEmpty()
+                    )
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -139,12 +168,15 @@ fun HomeScreen(
                         hewanToDelete = null
                     }
                 ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        text = stringResource(R.string.btn_hapus),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { hewanToDelete = null }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.btn_batal))
                 }
             }
         )
@@ -220,7 +252,13 @@ private fun HewanCardItem(
 
                         AssistChip(
                             onClick = {},
-                            label = { Text(hewan.status.uppercase()) },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        if (isTersedia) R.string.status_tersedia else R.string.status_terjual
+                                    )
+                                )
+                            },
                             colors = AssistChipDefaults.assistChipColors(
                                 containerColor = if (isTersedia) Color(0xFFDFF5E3) else Color(0xFFFDE2E1),
                                 labelColor = if (isTersedia) Color(0xFF1B5E20) else Color(0xFFB71C1C)
@@ -229,7 +267,7 @@ private fun HewanCardItem(
                     }
 
                     Text(
-                        text = "Jenis: ${hewan.jenis}",
+                        text = stringResource(R.string.label_jenis_item, hewan.jenis),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -245,7 +283,10 @@ private fun HewanCardItem(
 
                     if (!hewan.tanggalLahir.isNullOrBlank()) {
                         Text(
-                            text = "Tanggal Lahir: ${hewan.tanggalLahir.take(10)}",
+                            text = stringResource(
+                                R.string.label_tanggal_lahir,
+                                hewan.tanggalLahir.take(10)
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -262,7 +303,7 @@ private fun HewanCardItem(
                 TextButton(onClick = onEditClick) {
                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Edit")
+                    Text(stringResource(R.string.btn_edit))
                 }
                 TextButton(onClick = onDeleteClick) {
                     Icon(
@@ -272,7 +313,10 @@ private fun HewanCardItem(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        text = stringResource(R.string.btn_hapus),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }

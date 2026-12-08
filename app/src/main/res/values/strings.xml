@@ -1,3 +1,57 @@
 <resources>
     <string name="app_name">TernakKU</string>
+
+    <!-- Auth: Login & Register -->
+    <string name="cd_logo_ternakku">Logo TernakKU</string>
+    <string name="login_subtitle">Masuk untuk mengelola katalog ternak</string>
+    <string name="register_title">Buat Akun Baru</string>
+    <string name="register_subtitle">Daftarkan akun untuk mengakses TernakKU</string>
+    <string name="label_username_register">Username (3-20 karakter, tanpa spasi)</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="label_password_register">Password (min. 8 karakter)</string>
+    <string name="label_confirm_password">Konfirmasi Password</string>
+    <string name="cd_toggle_password">Toggle Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Daftar</string>
+    <string name="nav_to_register">Belum punya akun? Daftar sekarang</string>
+    <string name="nav_to_login">Sudah punya akun? Login di sini</string>
+
+    <!-- Home / Katalog Hewan -->
+    <string name="home_title">Katalog TernakKU</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_logout">Logout</string>
+    <string name="fab_add_hewan">Tambah Hewan</string>
+    <string name="placeholder_search_hewan">Cari nama, jenis, atau status ternak…</string>
+    <string name="cd_hapus_pencarian">Hapus Pencarian</string>
+    <string name="empty_hewan_message">Belum ada data hewan ternak.</string>
+    <string name="empty_search_message">Tidak ada hasil untuk \"%1$s\"</string>
+    <string name="status_tersedia">TERSEDIA</string>
+    <string name="status_terjual">TERJUAL</string>
+    <string name="label_jenis_item">Jenis: %1$s</string>
+    <string name="label_tanggal_lahir">Tanggal Lahir: %1$s</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_hapus">Hapus</string>
+    <string name="dialog_hapus_title">Hapus Data Ternak</string>
+    <string name="dialog_hapus_message">Apakah Anda yakin ingin menghapus \"%1$s\"?</string>
+
+    <!-- Form Tambah & Edit Hewan -->
+    <string name="form_title_tambah">Tambah Data Ternak</string>
+    <string name="form_title_edit">Edit Data Ternak</string>
+    <string name="cd_kembali">Kembali</string>
+    <string name="label_nama_hewan">Nama Hewan (min. 3 huruf)</string>
+    <string name="supporting_nama_hewan">%1$d/50 karakter (hanya huruf)</string>
+    <string name="label_jenis_hewan">Jenis Hewan (misal: Sapi / Kambing / Kucing)</string>
+    <string name="label_tanggal_lahir_form">Tanggal Lahir (opsional)</string>
+    <string name="placeholder_tanggal_lahir">Pilih tanggal lahir</string>
+    <string name="cd_hapus_tanggal">Hapus Tanggal</string>
+    <string name="cd_pilih_tanggal">Pilih Tanggal</string>
+    <string name="label_harga_hewan">Harga (Rp 10.000 - Rp 1.000.000.000)</string>
+    <string name="label_status_ketersediaan">Status Ketersediaan:</string>
+    <string name="chip_tersedia">Tersedia</string>
+    <string name="chip_terjual">Terjual</string>
+    <string name="btn_pilih">Pilih</string>
+    <string name="btn_batal">Batal</string>
+    <string name="btn_simpan_data">Simpan Data</string>
+    <string name="btn_simpan_perubahan">Simpan Perubahan</string>
 </resources>
